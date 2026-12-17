@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Right by Luck — auditing execution accuracy in text-to-SQL</title>
+<meta name="description" content="Execution accuracy counts some wrong SQL as correct. We re-ran every passing answer on perturbed copies of each BIRD database to measure how often text-to-SQL models are right by luck.">
+<meta property="og:title" content="Right by Luck — when correct SQL is only correct by chance">
+<meta property="og:description" content="An audit of execution accuracy on BIRD Mini-Dev: re-running 'correct' text-to-SQL answers on perturbed databases.">
+<meta property="og:image" content="https://kartik1pandey.github.io/right-by-luck/assets/img/og.png">
+<meta property="og:url" content="https://kartik1pandey.github.io/right-by-luck/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Right by Luck home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0b1215"/><ellipse cx="16" cy="10" rx="8" ry="3" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8 10v11c0 1.7 3.6 3 8 3s8-1.3 8-3V10" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12.5 17.5l2.6 2.6 4.6-5.2" fill="none" stroke="#00c774" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Right by Luck
+    </a>
+    <nav class="nav-links" id="nav-links" aria-label="Main">
+      <a href="#findings">Findings</a>
+      <a href="#how">How it works</a>
+      <a href="#playground">Playground</a>
+      <a href="#cases">Cases</a>
+      <a href="#validation">Validation</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" id="repo-link" href="#" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0Z"/></svg>
+        Code</a>
+      <a class="btn btn-dark" href="#playground">Try the audit</a>
+    </div>
+    <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+  </div>
+</header>
+
+<main id="top">
+<!-- ============ HERO ============ -->
+<section class="hero" aria-labelledby="h1">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+    <div class="grid"></div>
+    <canvas id="rain"></canvas>
+  </div>
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <a class="pill rv in" href="#playground"><b>New</b> Audit any SQL query in your browser →</a>
+        <h1 id="h1" class="rv in d1">Correct on one database. <span class="strike">Wrong</span> on the next.</h1>
+        <p class="lede rv in d2">Text-to-SQL models are ranked by execution accuracy: does the query return the right rows on one database? We re-ran every passing answer on perturbed copies of its database and found that a large share only passed by luck.</p>
+        <div class="ctas rv in d3">
+          <a class="btn btn-dark" href="#findings">See the findings <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-ghost" href="#playground">Open the playground</a>
+        </div>
+      </div>
+
+      <div class="stage rv in d2" aria-label="Animated example: one model's query checked on the original database and five perturbed copies">
+        <div class="floaty f2"><span class="dot" style="background:var(--good)"></span><span>Execution accuracy says<br><b>correct</b></span></div>
+        <div class="console">
+          <div class="console-bar"><i></i><i></i><i></i><span id="hv-title">financial · question 228</span></div>
+          <div class="q" id="hv-q" aria-hidden="true"></div>
+          <div class="checks" id="hv-checks"></div>
+          <div class="verdict-row">
+            <div class="vbox" id="hv-ex">Execution accuracy<b>…</b></div>
+            <div class="vbox" id="hv-aud">Audit<b>…</b></div>
+          </div>
+          <p class="stage-note" id="hv-note"></p>
+        </div>
+        <div class="floaty f1"><span class="dot" style="background:var(--bad)"></span><span>The audit says<br><b>right by luck</b></span></div>
+      </div>
+    </div>
+
+    <div class="stats" id="stats">
+      <div class="stat rv"><div class="big"><span data-count="best_ex" data-fmt="pct1">0</span><small>→</small><span data-count="best_aud" data-fmt="pct1">0</span></div><p>Best model's accuracy before and after removing lucky answers</p></div>
+      <div class="stat rv d1"><div class="big"><span data-count="pooled_luck" data-fmt="pct0">0</span></div><p>of answers marked correct fail on at least one perturbed copy</p></div>
+      <div class="stat rv d2"><div class="big"><span data-count="true_share" data-fmt="pct0" data-prefix="≈">0</span></div><p>estimated truly wrong after a manual check of 50 flagged cases</p></div>
+      <div class="stat rv d3"><div class="big"><span data-count="false_alarms" data-fmt="int">0</span><small>/ 30</small></div><p>equivalent rewrites wrongly rejected by the audit</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINDINGS ============ -->
+<section id="findings" class="tint">
+  <div class="wrap">
+    <div class="shead">
+      <div><div class="kicker rv">Findings</div><h2 class="rv d1">Every model loses points once luck is removed</h2></div>
+      <p class="rv d2">Each bar is a model's execution accuracy on 499 BIRD Mini-Dev questions. The striped part passed on the original database but returned different rows from the reference query on at least one perturbed copy.</p>
+    </div>
+    <div class="split">
+      <div class="card rv" id="main-card">
+        <div class="legend"><span><i style="background:var(--aud)"></i>Correct on the original and every copy</span><span><i style="background:repeating-linear-gradient(-45deg,var(--luck) 0 3px,#f68b55 3px 5px)"></i>Right by luck</span></div>
+        <div class="mbars" id="mbars"></div>
+        <div class="maxis" aria-hidden="true"><span></span><div><span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span></div></div>
+      </div>
+      <div class="card rv d1 slope">
+        <h3>The leaderboard holds</h3>
+        <p class="sub">Rank under execution accuracy vs. under the audit.</p>
+        <div id="slope" class="chart"></div>
+        <p class="rank-note" id="rank-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section id="how">
+  <div class="wrap">
+    <div class="shead">
+      <div><div class="kicker rv">How it works</div><h2 class="rv d1">A query is right only if it stays right when the data changes</h2></div>
+      <p class="rv d2">The audit follows the distilled test-suite idea of Zhong, Yu and Klein (2020). Scroll through the four steps.</p>
+    </div>
+    <div class="how">
+      <div class="how-steps" id="how-steps">
+        <div class="step" data-s="0"><span class="n">01</span><h3>Generate answers</h3><p>Three open models from NVIDIA NIM answer all 500 BIRD Mini-Dev questions zero-shot at temperature 0. Every reply is cached, so the whole study re-runs without calling a model again.</p></div>
+        <div class="step" data-s="1"><span class="n">02</span><h3>Perturb the database</h3><p>Five copies of each database are built: values shuffled, rows inserted and deleted, values set to NULL, and rows placed right at the boundary of each literal in the gold query. Keys stay unique, foreign keys stay valid, NOT NULL columns stay filled.</p></div>
+        <div class="step" data-s="2"><span class="n">03</span><h3>Re-run everything</h3><p>The gold query and the model's query run on the original and on every copy where gold still returns rows. A copy where gold returns nothing is not used for that question.</p></div>
+        <div class="step" data-s="3"><span class="n">04</span><h3>Judge strictly</h3><p>An answer is audited-correct only if its rows match gold on the original and on every valid copy. Correct on the original but not on a copy means it was right by luck.</p></div>
+      </div>
+      <div class="how-vis" aria-hidden="true">
+        <div class="vis-card" data-v="0"><h3>Three models, one prompt</h3><p class="muted" style="font-size:14px;margin:6px 0 18px">Execution accuracy on the original databases</p><div class="models" id="vis-models"></div><div class="cap">Model sizes are by active parameters; NIM offered no dense 8B or 70B chat model.</div></div>
+        <div class="vis-card" data-v="1"><h3 id="vis-pt-title">superhero table, copy 1</h3><div class="perts" id="vis-perts"><span>shuffle</span><span>insert</span><span>delete</span><span>null</span><span>boundary</span></div><div style="overflow:auto"><table class="mini-table" id="vis-table"></table></div><div class="cap">Real rows from the BIRD superhero database and its first audit copy.</div></div>
+        <div class="vis-card" data-v="2"><h3>Same query, six databases</h3><p class="muted" style="font-size:14px;margin:6px 0 18px" id="vis-run-sub"></p><div class="runs" id="vis-runs"></div><div class="cap" id="vis-run-cap"></div></div>
+        <div class="vis-card" data-v="3"><h3>The audit rule</h3><div class="judge" style="margin-top:18px">
+          <div class="rule"><b>Execution accuracy</b><br><code>rows(pred, original) = rows(gold, original)</code></div>
+          <div class="rule"><b>Audited accuracy</b><br><code>EX</code> and <code>rows(pred, copy) = rows(gold, copy)</code> for every copy where gold returns rows</div>
+          <div class="rule"><b>Right by luck</b><br>Execution-accurate but not audited-correct</div></div>
+          <div class="cap">Rows are compared as sets, as in BIRD's official script, after rounding floats to 6 decimals.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPLORE ============ -->
+<section id="explore" class="tint">
+  <div class="wrap">
+    <div class="shead">
+      <div><div class="kicker rv">Where luck hides</div><h2 class="rv d1">Breakdowns and ablations</h2></div>
+      <p class="rv d2">Rates are shares of execution-accurate answers that the audit rejects. Small groups carry wide uncertainty, so counts are shown next to every bar.</p>
+    </div>
+    <div class="card rv">
+      <div class="explore-head">
+        <div class="tabs" role="tablist" id="ex-tabs">
+          <button role="tab" aria-selected="true" data-t="db">By database</button>
+          <button role="tab" aria-selected="false" data-t="k">Number of copies</button>
+          <button role="tab" aria-selected="false" data-t="type">Perturbation type</button>
+          <button role="tab" aria-selected="false" data-t="err">Error type</button>
+        </div>
+        <div class="tabs" role="tablist" id="ex-model" aria-label="Model">
+          <button role="tab" aria-selected="false" data-m="small">Small</button>
+          <button role="tab" aria-selected="false" data-m="mid">Mid</button>
+          <button role="tab" aria-selected="true" data-m="large">Large</button>
+        </div>
+      </div>
+      <h3 id="ex-title"></h3>
+      <p class="sub" id="ex-sub"></p>
+      <div class="chart" id="ex-chart"></div>
+      <p class="chart-note" id="ex-note"></p>
+    </div>
+
+    <div class="card rv" style="margin-top:20px">
+      <h3>Column descriptions raise execution accuracy more than real accuracy</h3>
+      <p class="sub">Gain in percentage points from adding BIRD's column descriptions to the prompt, with 95% bootstrap intervals.</p>
+      <div class="legend" style="margin-bottom:12px"><span><i style="background:var(--luck)"></i>Execution accuracy gain</span><span><i style="background:var(--aud)"></i>Audited accuracy gain</span></div>
+      <div class="chart" id="sem-chart"></div>
+      <div class="explain" id="sem-explain"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAYGROUND ============ -->
+<section id="playground" class="night">
+  <div class="wrap">
+    <div class="shead">
+      <div><div class="kicker rv">Playground</div><h2 class="rv d1">Run the audit yourself</h2></div>
+      <p class="rv d2">Pick a question, then audit a model's cached answer, the reference query or your own SQL. It runs entirely in your browser with SQLite compiled to WebAssembly, on the same database copies the study used.</p>
+    </div>
+    <div class="ide rv">
+      <div class="ide-l">
+        <div class="row2">
+          <div class="field"><label for="p-db">Database</label><div class="sel"><select id="p-db"></select></div></div>
+          <div class="field"><label for="p-q">Question</label><div class="sel"><select id="p-q"></select></div></div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="p-lucky" checked> Only questions where a model was right by luck</label>
+        <div class="question" id="p-question"><div class="meta" id="p-meta"></div><div id="p-text">Loading questions…</div><div class="hint" id="p-hint"></div></div>
+        <div class="srcs" id="p-srcs" role="group" aria-label="Which query to audit"></div>
+        <div class="editor">
+          <div class="editor-bar"><span id="p-file">query.sql</span><span>SQLite</span></div>
+          <div class="ed"><pre id="p-hl" aria-hidden="true"></pre><textarea id="p-sql" spellcheck="false" aria-label="SQL query" autocapitalize="off" autocomplete="off"></textarea></div>
+        </div>
+        <div class="run-row">
+          <button class="btn btn-brand" id="p-run">Run audit <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l9 5-9 5z" fill="currentColor"/></svg></button>
+          <span class="status" id="p-status"></span>
+        </div>
+        <div class="prog" id="p-prog"><i></i></div>
+        <div class="size-note" id="p-size"></div>
+      </div>
+      <div class="ide-r" id="p-out" aria-live="polite">
+        <div class="out-empty"><div><svg viewBox="0 0 64 64" fill="none" stroke="#8eae9f" stroke-width="2"><ellipse cx="32" cy="16" rx="18" ry="7"/><path d="M14 16v32c0 3.9 8 7 18 7s18-3.1 18-7V16M14 32c0 3.9 8 7 18 7s18-3.1 18-7"/></svg>Run the audit to see the verdict on the original database<br>and on each of the five perturbed copies.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CASES ============ -->
+<section id="cases">
+  <div class="wrap">
+    <div class="shead">
+      <div><div class="kicker rv">Case files</div><h2 class="rv d1">Lucky queries, side by side</h2></div>
+      <p class="rv d2">Answers that execution accuracy marks correct and the audit rejects, with the manual verdict. Tokens that differ between the reference and the model are highlighted.</p>
+    </div>
+    <div class="explore-head rv">
+      <div class="tabs" role="tablist" id="c-filter">
+        <button role="tab" aria-selected="true" data-f="wrong">Confirmed wrong</button>
+        <button role="tab" aria-selected="false" data-f="alarm">False alarms</button>
+        <button role="tab" aria-selected="false" data-f="all">All flagged</button>
+      </div>
+      <span class="muted" style="font-size:14px" id="c-count"></span>
+    </div>
+    <div class="cases rv">
+      <div class="clist" id="c-list" role="group" aria-label="Cases"></div>
+      <div id="c-detail"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VALIDATION ============ -->
+<section id="validation" class="tint">
+  <div class="wrap">
+    <div class="shead">
+      <div><div class="kicker rv">Validation</div><h2 class="rv d1">We audited the auditor first</h2></div>
+      <p class="rv d2">Before trusting its verdicts, the audit was tested on queries with known answers: gold against itself, hand-written equivalent rewrites, planted bugs, and a manual check of real flags.</p>
+    </div>
+    <div class="vgrid" id="vgrid"></div>
+    <div class="split">
+      <div class="card rv"><h3>Planted bugs caught, by mutation</h3><p class="sub">Gold queries mutated with sqlglot that still pass execution accuracy on the original database.</p><div class="chart" id="mut-chart"></div></div>
+      <div class="card rv d1"><h3>Audit vs. strict comparison</h3><p class="sub" id="cmp-sub"></p><div class="chart" id="cmp-chart"></div><p class="chart-note" id="human-note"></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq">
+  <div class="wrap faq">
+    <div><div class="kicker rv">FAQ &amp; limitations</div><h2 class="rv d1">Read this before quoting a number</h2><p class="muted rv d2" style="margin-top:18px;font-size:17px">What the audit can and cannot tell you.</p></div>
+    <div class="rv" id="faq-list"></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-band rv">
+      <div><h2>Check a query before you trust its score</h2><p>Open the playground and audit a model's answer, the reference query or your own SQL against five perturbed databases.</p></div>
+      <a class="btn btn-brand" href="#playground">Open the playground <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0b1215"/><ellipse cx="16" cy="10" rx="8" ry="3" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8 10v11c0 1.7 3.6 3 8 3s8-1.3 8-3V10" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12.5 17.5l2.6 2.6 4.6-5.2" fill="none" stroke="#00c774" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Right by Luck</a>
+        <p style="margin-top:14px;max-width:40ch">An audit of execution accuracy for text-to-SQL on BIRD Mini-Dev (SQLite). Every number on this site is read from the project's results files.</p>
+        <p id="f-meta"></p>
+      </div>
+      <div><h4>Explore</h4><ul><li><a href="#findings">Findings</a></li><li><a href="#how">How it works</a></li><li><a href="#playground">Playground</a></li><li><a href="#cases">Case files</a></li><li><a href="#validation">Validation</a></li></ul></div>
+      <div><h4>References</h4><ul>
+        <li><a href="https://arxiv.org/abs/2611.00171" rel="noopener">Dave, Sarmah, Pasquali (2026). Reimagining Text-to-SQL</a></li>
+        <li><a href="https://aclanthology.org/2020.emnlp-main.29/" rel="noopener">Zhong, Yu, Klein (2020). Distilled Test Suites</a></li>
+        <li><a href="https://bird-bench.github.io/" rel="noopener">Li et al. (2023). BIRD benchmark</a></li></ul></div>
+      <div><h4>Data &amp; tools</h4><ul><li>BIRD Mini-Dev, CC BY-SA 4.0</li><li>sql.js 1.12.0 (SQLite in WebAssembly)</li><li id="f-models"></li></ul></div>
+    </div>
+    <div class="cite"><pre id="bib">@misc{rightbyluck2026,
+  title  = {Right by Luck: Auditing Execution Accuracy in Text-to-SQL},
+  year   = {2026},
+  note   = {BIRD Mini-Dev (SQLite), 3 open models, K=5 perturbed copies}
+}</pre><button id="bib-copy">Copy</button></div>
+    <div class="fbase"><span>© 2026 Right by Luck</span><span>Built with plain HTML, CSS and JavaScript. No tracking.</span></div>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/playground.js"></script>
+</body>
+</html>
