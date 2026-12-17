@@ -1,0 +1,8 @@
+sqlglot>=25
+pandas
+numpy
+scipy
+openai>=1.30
+pyyaml
+tqdm
+pytest
