@@ -1,0 +1,11 @@
+# Render: static site, no build step.
+services:
+  - type: web
+    name: right-by-luck
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./site
+    headers:
+      - path: /data/db/*
+        name: Cache-Control
+        value: public, max-age=604800, immutable
