@@ -1,0 +1,11 @@
+{"db_id": "codebase_community", "seconds": 0.0, "integrity_violations": 0}
+{"db_id": "european_football_2", "seconds": 0.0, "integrity_violations": 0}
+{"db_id": "financial", "seconds": 0.1, "integrity_violations": 0}
+{"db_id": "debit_card_specializing", "seconds": 0.0, "integrity_violations": 0}
+{"db_id": "formula_1", "seconds": 0.0, "integrity_violations": 0}
+{"db_id": "california_schools", "seconds": 0.1, "integrity_violations": 0}
+{"db_id": "thrombosis_prediction", "seconds": 0.0, "integrity_violations": 0}
+{"db_id": "card_games", "seconds": 47.3, "variants_built": 1, "queries_run": 246, "integrity_violations": 0}
+{"db_id": "student_club", "seconds": 0.0, "integrity_violations": 0}
+{"db_id": "superhero", "seconds": 0.0, "integrity_violations": 0}
+{"db_id": "toxicology", "seconds": 410.4, "variants_built": 18, "queries_run": 1980, "integrity_violations": 0}

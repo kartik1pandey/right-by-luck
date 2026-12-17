@@ -1,0 +1,31 @@
+{
+  "main_k": 5,
+  "mean_valid_variants": 4.7735,
+  "questions_low_variant": 14,
+  "low_variant_question_ids": [
+    8,
+    13,
+    16,
+    22,
+    97,
+    194,
+    202,
+    227,
+    259,
+    286,
+    297,
+    327,
+    329,
+    452
+  ],
+  "valid_variant_histogram": {
+    "0": 5,
+    "1": 6,
+    "2": 3,
+    "3": 19,
+    "4": 17,
+    "5": 449
+  },
+  "variants_built": 385,
+  "integrity_violations": []
+}
