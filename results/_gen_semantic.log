@@ -1,0 +1,29 @@
+small (nvidia/nemotron-3.5-lightning-30b-a3b) [semantic]: 3 cached, 496 to generate
+  small: 25/496
+  small: 50/496
+  small: 75/496
+  small: 100/496
+  small: 125/496
+  small: 150/496
+  small: 175/496
+  small: 200/496
+  small: 225/496
+  small: 250/496
+  small: 275/496
+  small: 300/496
+  small: 325/496
+  small: 350/496
+  small: 375/496
+  small: 400/496
+  small: 425/496
+  small: 450/496
+  small: 475/496
+mid (poolside/laguna-xs-2.1) [semantic]: 3 cached, 496 to generate
+  mid: 25/496
+  mid: 50/496
+  mid: 75/496
+  mid: 100/496
+  mid: 125/496
+  mid: 150/496
+  mid: 175/496
+  mid: 200/496
