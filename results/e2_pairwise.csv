@@ -1,0 +1,7 @@
+a,b,metric,diff,lo,hi,p_value,significant
+base:small,base:mid,ex,-0.0862,-0.1202,-0.0521,0.0,True
+base:small,base:mid,audited,-0.0401,-0.0661,-0.014,0.002,True
+base:small,base:large,ex,-0.2385,-0.2766,-0.1964,0.0,True
+base:small,base:large,audited,-0.1683,-0.2064,-0.1343,0.0,True
+base:mid,base:large,ex,-0.1523,-0.1944,-0.1122,0.0,True
+base:mid,base:large,audited,-0.1283,-0.1644,-0.0902,0.0,True

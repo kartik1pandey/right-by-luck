@@ -1,0 +1,284 @@
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+Named columns are not supported in table alias.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+generation: {"base:small": {"model": "nvidia/nemotron-3.5-lightning-30b-a3b", "calls": 499, "prompt_tokens": 1202248, "completion_tokens": 58647, "api_seconds": 1447.2, "finish_length": 13, "empty_sql": 0}, "base:mid": {"model": "poolside/laguna-xs-2.1", "calls": 499, "prompt_tokens": 1290130, "completion_tokens": 61288, "api_seconds": 2324.9, "finish_length": 7, "empty_sql": 0}, "base:large": {"model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "calls": 499, "prompt_tokens": 1202248, "completion_tokens": 80388, "api_seconds": 1555.5, "finish_length": 12, "empty_sql": 0}, "semantic:small": {"model": "nvidia/nemotron-3.5-lightning-30b-a3b", "calls": 499, "prompt_tokens": 2030606, "completion_tokens": 55874, "api_seconds": 1128.2, "finish_length": 8, "empty_sql": 0}, "semantic:mid": {"model": "poolside/laguna-xs-2.1", "calls": 499, "prompt_tokens": 2126743, "completion_tokens": 59106, "api_seconds": 5695.0, "finish_length": 4, "empty_sql": 0}, "semantic:large": {"model": "nvidia/nemotron-3.5-super-vl-120b-a12b", "calls": 499, "prompt_tokens": 2030606, "completion_tokens": 79377, "api_seconds": 1512.5, "finish_length": 11, "empty_sql": 0}}
+validity: {"main_k": 5, "mean_valid_variants": 4.7735, "questions_low_variant": 14, "valid_variant_histogram": {"0": 5, "1": 6, "2": 3, "3": 19, "4": 17, "5": 449}, "variants_built": 385, "integrity_violations": []}
+e6: {
+ "gold_vs_gold": {
+  "n": 499,
+  "ex": 1.0,
+  "audited": 1.0,
+  "luck_rate": 0.0
+ },
+ "rewrites": {
+  "n": 30,
+  "ex_correct": 30,
+  "false_alarms": 0,
+  "false_alarm_rate": 0.0,
+  "flagged": []
+ },
+ "mutants": {
+  "all": {
+   "generated": 3138,
+   "errors": 15,
+   "ex_wrong": 1902,
+   "ex_correct": 1221,
+   "caught_ex": 0.0,
+   "caught_strict_ex": 0.0131,
+   "caught_strict_ex_ci": [
+    0.0074,
+    0.0197
+   ],
+   "caught_audit": 0.2441,
+   "caught_audit_ci": [
+    0.2211,
+    0.2686
+   ],
+   "caught_audit_or_strict": 0.2555,
+   "caught_audit_or_strict_ci": [
+    0.2318,
+    0.2809
+   ]
+  },
+  "change_aggregation": {
+   "generated": 436,
+   "errors": 0,
+   "ex_wrong": 424,
+   "ex_correct": 12,
+   "caught_ex": 0.0,
+   "caught_strict_ex": 0.0,
+   "caught_strict_ex_ci": [
+    0.0,
+    0.0
+   ],
+   "caught_audit": 0.5,
+   "caught_audit_ci": [
+    0.25,
+    0.75
+   ],
+   "caught_audit_or_strict": 0.5,
+   "caught_audit_or_strict_ci": [
+    0.25,
+    0.75
+   ]
+  },
+  "change_literal": {
+   "generated": 464,
+   "errors": 1,
+   "ex_wrong": 247,
+   "ex_correct": 216,
+   "caught_ex": 0.0,
+   "caught_strict_ex": 0.0046,
+   "caught_strict_ex_ci": [
+    0.0,
+    0.014
+   ],
+   "caught_audit": 0.3889,
+   "caught_audit_ci": [
+    0.3287,
+    0.4491
+   ],
+   "caught_audit_or_strict": 0.3889,
+   "caught_audit_or_strict_ci": [
+    0.3287,
+    0.4491
+   ]
+  },
+  "drop_predicate": {
+   "generated": 1162,
+   "errors": 14,
+   "ex_wrong": 925,
+   "ex_correct": 223,
+   "caught_ex": 0.0,
+   "caught_strict_ex": 0.0,
+   "caught_strict_ex_ci": [
+    0.0,
+    0.0
+   ],
+   "caught_audit": 0.5426,
+   "caught_audit_ci": [
+    0.4753,
+    0.601
+   ],
+   "caught_audit_or_strict": 0.5426,
+   "caught_audit_or_strict_ci": [
+    0.4753,
+    0.601
+   ]
+  },
+  "flip_comparison": {
+   "generated": 336,
+   "errors": 0,
+   "ex_wrong": 156,
+   "ex_correct": 180,
+   "caught_ex": 0.0,
+   "caught_strict_ex": 0.0056,
+   "caught_strict_ex_ci": [
+    0.0,
+    0.0167
+   ],
+   "caught_audit": 0.3,
+   "caught_audit_ci": [
+    0.2333,
+    0.3667
+   ],
+   "caught_audit_or_strict": 0.3,
+   "caught_audit_or_strict_ci": [
+    0.2333,
+    0.3667
+   ]
+  },
+  "inner_to_left_join": {
+   "generated": 529,
+   "errors": 0,
+   "ex_wrong": 31,
+   "ex_correct": 498,
+   "caught_ex": 0.0,
+   "caught_strict_ex": 0.0,
+   "caught_strict_ex_ci": [
+    0.0,
+    0.0
+   ],
+   "caught_audit": 0.0201,
+   "caught_audit_ci": [
+    0.008,
+    0.0321
+   ],
+   "caught_audit_or_strict": 0.0201,
+   "caught_audit_or_strict_ci": [
+    0.008,
+    0.0321
+   ]
+  },
+  "remove_distinct": {
+   "generated": 211,
+   "errors": 0,
+   "ex_wrong": 119,
+   "ex_correct": 92,
+   "caught_ex": 0.0,
+   "caught_strict_ex": 0.1522,
+   "caught_strict_ex_ci": [
+    0.087,
+    0.2283
+   ],
+   "caught_audit": 0.25,
+   "caught_audit_ci": [
+    0.1736,
+    0.337
+   ],
+   "caught_audit_or_strict": 0.4022,
+   "caught_audit_or_strict_ci": [
+    0.3043,
+    0.5
+   ]
+  }
+ },
+ "human_check": {
+  "n": 50,
+  "truly_wrong": 23,
+  "precision": 0.46,
+  "precision_ci"
+       source            subset    n  n_ex_correct  n_luck      ex   ex_lo   ex_hi  strict_ex  strict_ex_lo  strict_ex_hi      em  em_lo   em_hi  audited  audited_lo  audited_hi  inflation_pp  inflation_lo_pp  inflation_hi_pp  luck_rate  luck_rate_lo  luck_rate_hi  mcnemar_p  rank_ex  rank_audited
+0  base:small               all  499            34       8  0.0681  0.0481  0.0902     0.0621        0.0421        0.0842  0.0000    0.0  0.0000   0.0521      0.0341      0.0721        1.6032           0.6012           2.8056     0.2353        0.0968        0.3824     0.0078      3.0           3.0
+1  base:small  excl_low_variant  485            33       7  0.0680  0.0454  0.0908     0.0619        0.0412        0.0845  0.0000    0.0  0.0000   0.0536      0.0351      0.0742        1.4433           0.4124           2.6804     0.2121        0.0769        0.3449     0.0156      NaN           NaN
+2    base:mid               all  499            77      31  0.1543  0.1222  0.1864     0.1443        0.1142        0.1764  0.0020    0.0  0.0060   0.0922      0.0661      0.1182        6.2124           4.2084           8.6172     0.4026        0.3000        0.5195     0.0000      2.0           2.0
+3    base:mid  excl_low_variant  485            75      30  0.1546  0.1237  0.1876     0.1443        0.1134        0.1753  0.0021    0.0  0.0062   0.0928      0.0680      0.1175        6.1856           4.1237           8.4536     0.4000        0.2951        0.5078     0.0000      NaN           NaN
+4  base:large               all  499           153      43  0.3066  0.2665  0.3467     0.2946        0.2565        0.3347  0.0020    0.0  0.0060   0.2204      0.1844      0.2545        8.6172           6.4128          11.2224     0.2810        0.2200        0.3557     0.0000      1.0           1.0
+5  base:large  excl_low_variant  485           148      40  0.3052  0.2619  0.3464     0.2928        0.2495        0.3341  0.0021    0.0  0.0062   0.2227      0.1856      0.2598        8.2474           5.7732          11.1340     0.2703        0.2026        0.3462     0.0000      NaN           NaN
+        source                   category  primary  any_label  n_luck  primary_share
+0   base:small                 wrong_join        5          5       8         0.6250
+2   base:small              wrong_literal        1          1       8         0.1250
+3   base:small          missing_predicate        2          5       8         0.2500
+10    base:mid                 wrong_join       23         23      31         0.7419
+11    base:mid  wrong_comparison_operator        1          1      31         0.0323
+13    base:mid          missing_predicate        4         22      31         0.1290
+14    base:mid            extra_predicate        1         17      31         0.0323
+15    base:mid          wrong_aggregation        1         10      31         0.0323
+16    base:mid           missing_distinct        1          6      31         0.0323
+20  base:large                 wrong_join       35         35      43         0.8140
+23  base:large          missing_predicate        6         31      43         0.1395
+24  base:large            extra_predicate        1         28      43         0.0233
+29  base:large                      other        1          1      43         0.0233
+   model    n  ex_base  ex_semantic  ex_gain_pp  ex_gain_lo_pp  ex_gain_hi_pp  ex_gain_significant  audited_base  audited_semantic  audited_gain_pp  audited_gain_lo_pp  audited_gain_hi_pp  audited_gain_significant  luck_rate_base  luck_rate_semantic  audited_minus_ex_gain_pp  audited_minus_ex_gain_lo_pp  audited_minus_ex_gain_hi_pp
+0  small  499   0.0681       0.1122      4.4088         2.2044         6.6132                 True        0.0521            0.0822           3.0060              1.2024              4.8096                      True          0.2353              0.2679                   -1.4028                      -2.8056                       0.0000
+1    mid  499   0.1543       0.2104      5.6112         2.0040         9.0180                 True        0.0922            0.1383           4.6092              1.8036              7.4148                      True          0.4026              0.3429                   -1.0020                      -3.2064                       1.2024
+2  large  499   0.3066       0.3427      3.6072        -0.2004         7.0190                False        0.2204            0.2305           1.0020             -2.0040              3.8076                     False          0.2810              0.3275                   -2.6052                      -5.2104                      -0.2004SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+SQLite DATE() may discard the time in interval arithmetic. Cast text operands to a temporal type, or qualify untyped columns and use annotate_types with the source schema.
+
+        source   k  n_ex_correct  n_luck  luck_rate  luck_rate_lo  luck_rate_hi  audited
+0   base:small   1            34       8     0.2353        0.1176        0.3824   0.0521
+1   base:small   3            34       8     0.2353        0.1176        0.3824   0.0521
+2   base:small   5            34       8     0.2353        0.1176        0.3824   0.0521
+3   base:small  10            34       8     0.2353        0.1176        0.3824   0.0521
+4     base:mid   1            77      23     0.2987        0.2075        0.4026   0.1082
+5     base:mid   3            77      29     0.3766        0.2727        0.4935   0.0962
+6     base:mid   5            77      31     0.4026        0.2987        0.5065   0.0922
+7     base:mid  10            77      32     0.4156        0.2987        0.5195   0.0902
+8   base:large   1           153      33     0.2157        0.1569        0.2810   0.2405
+9   base:large   3           153      41     0.2680        0.1961        0.3399   0.2244
+10  base:large   5           153      43     0.2810        0.2155        0.3529   0.2204
+11  base:large  10           153      47     0.3072        0.2417        0.3791   0.2124
+12      mutant   1          1221     183     0.1499        0.1286        0.1695   0.8009
+13      mutant   3          1221     259     0.2121        0.1876        0.2343   0.7423
+14      mutant   5          1221     298     0.2441        0.2211        0.2686   0.7122
+15      mutant  10          1221     336     0.2752        0.2506        0.3006   0.6829
+        source perturbation  n_ex_correct  n_luck  luck_rate  luck_rate_lo  luck_rate_hi  mean_valid_variants
+0   base:small       delete            34       6     0.1765        0.0588        0.2941               4.9559
+1   base:small      shuffle            34       8     0.2353        0.1176        0.3824               4.8176
+2   base:small          NaN            34       6     0.1765        0.0588        0.3235               4.9679
+3   base:small       insert            34       7     0.2059        0.0882        0.3529               5.0000
+4   base:small     boundary            34       5     0.1471        0.0294        0.2647               4.9800
+5   base:small          all            34       8     0.2353        0.1176        0.3824               4.7735
+6     base:mid       delete            77      11     0.1429        0.0649        0.2208               4.9559
+7     base:mid      shuffle            77      20     0.2597        0.1688        0.3636               4.8176
+8     base:mid          NaN            77      11     0.1429        0.0649        0.2208               4.9679
+9     base:mid       insert            77      18     0.2338        0.1429        0.3247               5.0000
+10    base:mid     boundary            77       9     0.1169        0.0519        0.1948               4.9800
+11    base:mid          all            77      31     0.4026        0.2987        0.5065               4.7735
+12  base:large       delete           153      14     0.0915        0.0523        0.1373               4.9559
+13  base:large      shuffle           153      25     0.1634        0.1046        0.2222               4.8176
+14  base:large          NaN           153      25     0.1634        0.1111        0.2222               4.9679
+15  base:large       insert           153      24     0.1569        0.1046        0.2157               5.0000
+16  base:large     boundary           153      11     0.0719        0.0327        0.1113               4.9800
+17  base:large          all           153      43     0.2810        0.2155        0.3529               4.7735
+18      mutant       delete          1221      50     0.0410        0.0311        0.0516               4.9514
+19      mutant      shuffle          1221     191     0.1564        0.1360        0.1761               4.7793
+20      mutant          NaN          1221      80     0.0655        0.0516        0.0803               4.9684
+21      mutant       insert          1221     140     0.1147        0.0975        0.1310               5.0000
+22      mutant     boundary          1221     151     0.1237        0.1064        0.1417               4.9769
+23      mutant          all          1221     298     0.2441        0.2211        0.2686               4.7361
+headline: {"models": ["base:small", "base:mid", "base:large"], "pooled_n_ex_correct": 264, "pooled_n_luck": 82, "pooled_luck_rate": 0.3106, "best_ex_model": {"source": "base:large", "ex": 0.3066, "ex_lo": 0.2665, "ex_hi": 0.3467, "audited": 0.2204, "audited_lo": 0.1844, "audited_hi": 0.2545, "luck_rate": 0.281, "luck_rate_lo": 0.22, "luck_rate_hi": 0.3557, "n_luck": 43, "n_ex_correct": 153}, "manual_precision": 0.46, "manual_precision_ci": [0.32, 0.6], "estimated_truly_wrong_share_of_ex_correct": 0.1429, "estimate_note": "pooled luck rate x manual-check precision; a point estimate, no CI"}

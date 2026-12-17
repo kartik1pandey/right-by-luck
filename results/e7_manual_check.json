@@ -1,0 +1,77 @@
+{
+  "n": 50,
+  "primary_agreement": 0.4,
+  "agreement_truly_wrong_only": 0.3478,
+  "manual_distribution": {
+    "wrong_join": 15,
+    "wrong_aggregation": 8,
+    "other": 8,
+    "missing_predicate": 6,
+    "wrong_column": 6,
+    "extra_predicate": 3,
+    "wrong_literal": 3,
+    "order_limit": 1
+  },
+  "auto_distribution": {
+    "wrong_join": 42,
+    "missing_predicate": 8
+  },
+  "confusion": [
+    {
+      "manual_category": "extra_predicate",
+      "primary": "wrong_join",
+      "n": 3
+    },
+    {
+      "manual_category": "missing_predicate",
+      "primary": "missing_predicate",
+      "n": 5
+    },
+    {
+      "manual_category": "missing_predicate",
+      "primary": "wrong_join",
+      "n": 1
+    },
+    {
+      "manual_category": "order_limit",
+      "primary": "wrong_join",
+      "n": 1
+    },
+    {
+      "manual_category": "other",
+      "primary": "missing_predicate",
+      "n": 2
+    },
+    {
+      "manual_category": "other",
+      "primary": "wrong_join",
+      "n": 6
+    },
+    {
+      "manual_category": "wrong_aggregation",
+      "primary": "wrong_join",
+      "n": 8
+    },
+    {
+      "manual_category": "wrong_column",
+      "primary": "missing_predicate",
+      "n": 1
+    },
+    {
+      "manual_category": "wrong_column",
+      "primary": "wrong_join",
+      "n": 5
+    },
+    {
+      "manual_category": "wrong_join",
+      "primary": "wrong_join",
+      "n": 15
+    },
+    {
+      "manual_category": "wrong_literal",
+      "primary": "wrong_join",
+      "n": 3
+    }
+  ],
+  "reviewer": "labelled by the AI assistant (Claude) that built the pipeline, not by an independent human"
+}

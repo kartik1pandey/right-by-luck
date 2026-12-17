@@ -1,0 +1,37 @@
+{
+  "drop_predicate": {
+    "n": 223,
+    "primary_agreement": 0.9462,
+    "any_label_agreement": 1.0
+  },
+  "flip_comparison": {
+    "n": 180,
+    "primary_agreement": 1.0,
+    "any_label_agreement": 1.0
+  },
+  "inner_to_left_join": {
+    "n": 498,
+    "primary_agreement": 1.0,
+    "any_label_agreement": 1.0
+  },
+  "change_literal": {
+    "n": 216,
+    "primary_agreement": 1.0,
+    "any_label_agreement": 1.0
+  },
+  "remove_distinct": {
+    "n": 92,
+    "primary_agreement": 1.0,
+    "any_label_agreement": 1.0
+  },
+  "change_aggregation": {
+    "n": 12,
+    "primary_agreement": 1.0,
+    "any_label_agreement": 1.0
+  },
+  "all": {
+    "n": 1221,
+    "primary_agreement": 0.9902,
+    "any_label_agreement": 1.0
+  }
+}

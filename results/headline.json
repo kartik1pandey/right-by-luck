@@ -1,0 +1,31 @@
+{
+  "models": [
+    "base:small",
+    "base:mid",
+    "base:large"
+  ],
+  "pooled_n_ex_correct": 264,
+  "pooled_n_luck": 82,
+  "pooled_luck_rate": 0.3106,
+  "best_ex_model": {
+    "source": "base:large",
+    "ex": 0.3066,
+    "ex_lo": 0.2665,
+    "ex_hi": 0.3467,
+    "audited": 0.2204,
+    "audited_lo": 0.1844,
+    "audited_hi": 0.2545,
+    "luck_rate": 0.281,
+    "luck_rate_lo": 0.22,
+    "luck_rate_hi": 0.3557,
+    "n_luck": 43,
+    "n_ex_correct": 153
+  },
+  "manual_precision": 0.46,
+  "manual_precision_ci": [
+    0.32,
+    0.6
+  ],
+  "estimated_truly_wrong_share_of_ex_correct": 0.1429,
+  "estimate_note": "pooled luck rate x manual-check precision; a point estimate, no CI"
+}

@@ -1,0 +1,99 @@
+{
+  "dataset": {
+    "name": "BIRD Mini-Dev (SQLite)",
+    "mini_dev_repo_commit": "1c49a375e76c471e218564da3f4617513d33e371",
+    "hf_release": "Mini-Dev 1024",
+    "hf_revision": "colleague_review_fixes_20261025",
+    "questions_file_sha256": "926af2a0d1b47e5d0d15a7aa8a34d4721007f4550a881555b6a89496b54a2606",
+    "zip_url": "https://bird-bench.oss-cn-beijing.aliyuncs.com/minidev.zip",
+    "zip_sha256": "aeb211c0e39010bbdae3838bb5e8bd27dc446ed77495b1709f85ccc9bf67f2be",
+    "db_sha256": {
+      "california_schools": "c0903eec662e63068fd1d14403d3d6c1d473287fc10c4356333ea58f878db983",
+      "card_games": "c98bdb57fe7474da798b407785544b9af0daaad5d61fd21e2a73309493bc1227",
+      "codebase_community": "92101be6d2a9f6adceea59d38f6d1c556087f9eea1432432a21268cb1348036d",
+      "debit_card_specializing": "b3d149ad05746dbbe5116e229e17e18f09c39db43cf117d9ef3441753608b691",
+      "european_football_2": "f72f5c9b990371417288a67b27a02e601ef904d45525c2c9f7931fb01001c536",
+      "financial": "d15d89cdb068a202b6f2b99342af44dffc1d52545b39ceaf62efdc0ba570101e",
+      "formula_1": "79770caf966707e35516fa566e24b40ae515c74ec1ec4631235245645b87b24d",
+      "student_club": "eb89bcfe97eefa386a27904ec5aa15159811a7eac894ec659a36e48fa9f76b77",
+      "superhero": "75e94a2c3236ee3bb2c01fb97a1c4b4c1c269bcefd4eab1d04be323d2d0825b1",
+      "thrombosis_prediction": "87583183c3dc472fba04de702965560a9d7c0a548836613f242317e0eeb83f00",
+      "toxicology": "35ef27ae6bdfda530e125ed369666ac0abb8bc8c0bcc0ad09407f547ecb61a93"
+    }
+  },
+  "generation": {
+    "base:small": {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "calls": 499,
+      "prompt_tokens": 1202248,
+      "completion_tokens": 58647,
+      "api_seconds": 1447.2,
+      "finish_length": 13,
+      "empty_sql": 0
+    },
+    "base:mid": {
+      "model": "poolside/laguna-xs-2.1",
+      "calls": 499,
+      "prompt_tokens": 1290130,
+      "completion_tokens": 61288,
+      "api_seconds": 2324.9,
+      "finish_length": 7,
+      "empty_sql": 0
+    },
+    "base:large": {
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "calls": 499,
+      "prompt_tokens": 1202248,
+      "completion_tokens": 80388,
+      "api_seconds": 1555.5,
+      "finish_length": 12,
+      "empty_sql": 0
+    },
+    "semantic:small": {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "calls": 499,
+      "prompt_tokens": 2030606,
+      "completion_tokens": 55874,
+      "api_seconds": 1128.2,
+      "finish_length": 8,
+      "empty_sql": 0
+    },
+    "semantic:mid": {
+      "model": "poolside/laguna-xs-2.1",
+      "calls": 499,
+      "prompt_tokens": 2126743,
+      "completion_tokens": 59106,
+      "api_seconds": 5695.0,
+      "finish_length": 4,
+      "empty_sql": 0
+    },
+    "semantic:large": {
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "calls": 499,
+      "prompt_tokens": 2030606,
+      "completion_tokens": 79377,
+      "api_seconds": 1512.5,
+      "finish_length": 11,
+      "empty_sql": 0
+    }
+  },
+  "llm": {
+    "provider": "nvidia_nim",
+    "base_url": "https://integrate.api.nvidia.com/v1",
+    "api_key_env": "NVIDIA_API_KEY",
+    "temperature": 0,
+    "max_tokens": 512,
+    "seed": 0,
+    "sample_rows": 3,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "models": {
+      "small": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "mid": "poolside/laguna-xs-2.1",
+      "large": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    }
+  }
+}
