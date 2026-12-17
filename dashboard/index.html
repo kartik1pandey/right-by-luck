@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Right by Luck — auditing execution accuracy in text-to-SQL</title>
+<meta name="claude:search" content="A research dashboard that audits text-to-SQL execution accuracy on BIRD Mini-Dev by re-running model queries on perturbed database copies. Readers compare EX with audited accuracy per model, see luck rates by difficulty, database, variant count and perturbation type, and browse a case explorer of queries that were right by luck. Plotly charts, tables and side-by-side SQL diffs; a benchmark audit or evaluation report.">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #e3e3e0; --grid: #ececea;
+  --text-primary: #191919; --text-secondary: #666666; --muted-mark: #b4b4b0;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2;
+  --good-bg: #e3f4e6; --good-ink: #10632a; --bad-bg: #fde7e7; --bad-ink: #a51d1d;
+  --code-bg: #f3f3f0; --ins: #fde7c2; --del: #d7e8fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #2e2e2e; --grid: #2a2a2a;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --muted-mark: #5c5c5c;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef;
+    --good-bg: #12301b; --good-ink: #7fd894; --bad-bg: #3a1616; --bad-ink: #f59a9a;
+    --code-bg: #222222; --ins: #4a3410; --del: #12324f;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #111111; --surface-1: #191919; --border: #2e2e2e; --grid: #2a2a2a;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --muted-mark: #5c5c5c;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+  --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef;
+  --good-bg: #12301b; --good-ink: #7fd894; --bad-bg: #3a1616; --bad-ink: #f59a9a;
+  --code-bg: #222222; --ins: #4a3410; --del: #12324f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 17px; margin: 0 0 2px; }
+.sub { color: var(--text-secondary); margin: 0; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  padding: 18px; margin-top: 16px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.grid2 > *, .card, .tiles > * { min-width: 0; }
+pre.sql { overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 21px; } }
+.headline { font-size: 18px; margin: 0 0 14px; }
+.verdict { padding: 8px 10px; border-radius: 6px; font-size: 13px; margin: 8px 0; border: 1px solid var(--border); }
+.verdict.bad { border-left: 4px solid var(--status-critical, #d03b3b); }
+.verdict.good { border-left: 4px solid var(--status-good, #2e8540); }
+.caveat { display: block; font-size: 14px; color: var(--text-secondary); margin-top: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tile { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.tile .v { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.tile .l { color: var(--text-secondary); font-size: 13px; }
+@media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } }
+.plot { width: 100%; height: 320px; }
+.note { color: var(--text-secondary); font-size: 13px; margin: 6px 0 0; }
+details { margin-top: 8px; font-size: 13px; }
+summary { cursor: pointer; color: var(--text-secondary); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+select, button { font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+button { cursor: pointer; }
+.sql { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg);
+  border-radius: 6px; padding: 10px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+.sql .d-del { background: var(--del); border-radius: 2px; }
+.sql .d-ins { background: var(--ins); border-radius: 2px; }
+.badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 600; }
+.badge.good { background: var(--good-bg); color: var(--good-ink); }
+.badge.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.rows td.diff { background: var(--bad-bg); color: var(--bad-ink); }
+.qtext { font-size: 15.5px; margin: 8px 0 4px; }
+.pill { display: inline-block; border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px;
+  font-size: 12px; color: var(--text-secondary); margin: 0 4px 4px 0; }
+.legend-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.empty { color: var(--text-secondary); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<main>
+  <header>
+    <div>
+      <h1>Right by Luck</h1>
+      <p class="sub">How many “correct” text-to-SQL queries are only correct on one database?
+        An audit of execution accuracy (EX) on BIRD Mini-Dev with perturbed database variants.</p>
+    </div>
+    <button id="theme" aria-label="Toggle dark mode">◐</button>
+  </header>
+
+  <section class="card" id="v1">
+    <p class="headline" id="headline">Loading…</p>
+    <div class="tiles" id="tiles"></div>
+    <p class="note" id="method-note"></p>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="v2">
+      <h2>EX vs audited accuracy</h2>
+      <p class="sub">The gap between the bars is the inflation. Whiskers: 95% bootstrap CI.</p>
+      <div class="plot" id="p-acc"></div>
+      <details><summary>Table</summary><div class="tablewrap" id="t-acc"></div></details>
+    </section>
+    <section class="card" id="v3">
+      <h2>Leaderboard shift</h2>
+      <p class="sub">Rank under EX → rank under audited accuracy.</p>
+      <div class="plot" id="p-rank"></div>
+      <details><summary>Pairwise differences (paired bootstrap)</summary><div class="tablewrap" id="t-rank"></div></details>
+    </section>
+  </div>
+
+  <section class="card" id="v4">
+    <h2>Where the inflation is</h2>
+    <p class="sub">EX − audited accuracy, in percentage points. Finance databases highlighted.</p>
+    <div class="controls"><label>Model <select id="sel-model"></select></label></div>
+    <div class="grid2">
+      <div class="plot" id="p-diff" style="height:240px"></div>
+      <div class="plot" id="p-db" style="height:380px"></div>
+    </div>
+    <details><summary>Table</summary><div class="tablewrap" id="t-brk"></div></details>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="v5">
+      <h2>How many variants are enough?</h2>
+      <p class="sub">Luck rate (share of EX-correct queries the audit rejects) vs number of variants K.</p>
+      <div class="plot" id="p-k"></div>
+      <details><summary>Table</summary><div class="tablewrap" id="t-k"></div></details>
+    </section>
+    <section class="card" id="v6">
+      <h2>Which perturbation catches most?</h2>
+      <p class="sub">Luck rate when variants use one perturbation type only (K = 5), and all combined.</p>
+      <div class="plot" id="p-types"></div>
+      <details><summary>Table</summary><div class="tablewrap" id="t-types"></div></details>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card" id="v7">
+      <h2>Why queries passed by luck</h2>
+      <p class="sub">Primary error category of each right-by-luck query (automatic AST diff).</p>
+      <div class="plot" id="p-tax"></div>
+      <p class="note" id="tax-caveat"></p>
+      <details><summary>Table</summary><div class="tablewrap" id="t-tax"></div></details>
+    </section>
+    <section class="card" id="v8">
+      <h2>Is the auditor itself right?</h2>
+      <p class="sub">Controls run before trusting the audit.</p>
+      <div class="tablewrap" id="t-ctrl"></div>
+      <p class="note">Mutants: gold queries with one deliberate bug that still return the gold rows on the original DB.
+        EX catches 0% of them by construction.</p>
+    </section>
+  </div>
+
+  <section class="card" id="v10">
+    <h2>Does a semantic layer help? (extension)</h2>
+    <p class="sub">Same prompt plus column descriptions from the BIRD database_description files. Gains in percentage points, paired bootstrap 95% CI.</p>
+    <div class="tablewrap" id="t-e8"></div>
+  </section>
+
+  <section class="card" id="v9">
+    <h2>Case explorer</h2>
+    <p class="sub">Queries that EX scores as correct but the audit rejects.</p>
+    <div class="controls">
+      <label>Model <select id="sel-case-model"></select></label>
+      <label>Case <select id="sel-case"></select></label>
+      <button id="btn-prev" aria-label="Previous case">←</button><button id="btn-next" aria-label="Next case">→</button>
+      <label><input type="checkbox" id="chk-confirmed" checked> only manually confirmed errors</label>
+    </div>
+    <div id="case"></div>
+  </section>
+
+  <p class="note" style="margin-top:24px">All numbers are read from <code>dashboard/data.json</code>, exported from the
+    repository's <code>results/</code> folder. Method and limitations: see the README.</p>
+</main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(v).trim();
+const pct = (x, d = 1) => (x == null || Number.isNaN(x)) ? "–" : (100 * x).toFixed(d) + "%";
+const pp = (x, d = 1) => (x == null) ? "–" : (x >= 0 ? "+" : "") + Number(x).toFixed(d) + " pp";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let D = null;
+
+// ---------- theme
+const root = document.documentElement;
+$("theme").onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  renderCharts();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => renderCharts());
+
+// ---------- helpers
+function aliasOf(src) { return src.split(":")[1]; }
+function modelLabel(src) {
+  const a = aliasOf(src); const id = D.meta.models[a] || a;
+  return `${a} · ${id.split("/").pop()}`;
+}
+function modelShort(src) { return aliasOf(src); }
+const SLOT = { small: "--series-1", mid: "--series-2", large: "--series-3" };
+function modelColor(src) { return css(SLOT[aliasOf(src)] || "--series-7"); }
+
+function baseLayout(extra = {}) {
+  return Object.assign({
+    paper_bgcolor: css("--surface-1"), plot_bgcolor: css("--surface-1"),
+    font: { family: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", size: 12, color: css("--text-secondary") },
+    margin: { l: 48, r: 16, t: 10, b: 40 },
+    xaxis: { gridcolor: css("--grid"), linecolor: css("--border"), zeroline: false, fixedrange: true },
+    yaxis: { gridcolor: css("--grid"), linecolor: css("--border"), zeroline: false, fixedrange: true },
+    legend: { orientation: "h", y: 1.12, x: 0, font: { color: css("--text-primary") } },
+    hoverlabel: { bgcolor: css("--surface-1"), bordercolor: css("--border"), font: { color: css("--text-primary") } },
+    bargap: 0.35, bargroupgap: 0.12,
+  }, extra);
+}
+const CFG = { displayModeBar: false, responsive: true };
+
+function table(el, cols, rows) {
+  if (!rows.length) { $(el).innerHTML = '<p class="empty">No data yet.</p>'; return; }
+  $(el).innerHTML = "<table><thead><tr>" + cols.map((c) => `<th>${esc(c[0])}</th>`).join("") +
+    "</tr></thead><tbody>" + rows.map((r) => "<tr>" + cols.map((c) => `<td>${c[1](r)}</td>`).join("") + "</tr>").join("") +
+    "</tbody></table>";
+}
+
+// ---------- views
+function mainRows() { return D.e2.filter((r) => r.subset === "all"); }
+
+function renderHeadline() {
+  const rows = mainRows();
+  if (!rows.length) { $("headline").textContent = "No model results yet."; return; }
+  const best = rows.slice().sort((a, b) => b.ex - a.ex)[0];
+  const pooledLuck = rows.reduce((s, r) => s + r.n_luck, 0), pooledEx = rows.reduce((s, r) => s + r.n_ex_correct, 0);
+  const H = D.headline || {};
+  $("headline").innerHTML = `Across ${rows.length} models, <strong>${pct(pooledLuck / pooledEx)}</strong> of the queries EX scores as correct
+    (${pooledLuck} of ${pooledEx}) return different rows from gold on a perturbed copy of the database.
+    For the top-EX model (${esc(modelShort(best.source))}), accuracy drops from ${pct(best.ex)} to ${pct(best.audited)}.` +
+    (H.manual_precision != null ? ` <span class="caveat">A manual review of 50 flagged cases found ${pct(H.manual_precision, 0)} to be real errors
+    (the rest break only when a perturbation violates a real-world data invariant), so roughly
+    <strong>${pct(H.estimated_truly_wrong_share_of_ex_correct)}</strong> of EX-correct queries are estimated to be truly wrong.</span>` : "");
+  $("tiles").innerHTML = [
+    [pct(best.ex), `EX · ${esc(modelLabel(best.source))}`],
+    [pct(best.audited), `Audited accuracy (CI ${pct(best.audited_lo)}–${pct(best.audited_hi)})`],
+    [pct(best.luck_rate), `Luck rate: EX-correct but audited-wrong (CI ${pct(best.luck_rate_lo)}–${pct(best.luck_rate_hi)})`],
+  ].map(([v, l]) => `<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  const v = D.meta.variants || {};
+  $("method-note").textContent = `BIRD Mini-Dev (SQLite), ${D.meta.e0.n_kept ?? "?"} of ${D.meta.e0.n_questions ?? "?"} questions kept after the gold check. ` +
+    `Audited-correct = same rows as gold on the original database and on every valid perturbed variant (K = ${D.meta.k}; ` +
+    `mean ${v.mean_valid_variants ?? "?"} valid variants per question).`;
+}
+
+function renderAcc() {
+  const rows = mainRows();
+  const x = rows.map((r) => modelShort(r.source));
+  const tr = (key, name, color) => ({
+    type: "bar", name, x, y: rows.map((r) => r[key]), marker: { color, cornerradius: 4 },
+    error_y: { type: "data", symmetric: false, array: rows.map((r) => r[key + "_hi"] - r[key]),
+      arrayminus: rows.map((r) => r[key] - r[key + "_lo"]), color: css("--text-secondary"), thickness: 1, width: 4 },
+    hovertemplate: `%{x}<br>${name}: %{y:.1%}<extra></extra>`,
+    text: rows.map((r) => pct(r[key])), textposition: "outside", textfont: { color: css("--text-primary"), size: 11 },
+    cliponaxis: false,
+  });
+  Plotly.react("p-acc", [tr("ex", "EX (claimed)", css("--muted-mark")), tr("audited", "Audited", css("--series-1"))],
+    baseLayout({ barmode: "group", yaxis: { ...baseLayout().yaxis, tickformat: ".0%", rangemode: "tozero" } }), CFG);
+  table("t-acc", [["Model", (r) => esc(modelLabel(r.source))], ["EX", (r) => `${pct(r.ex)} [${pct(r.ex_lo)}, ${pct(r.ex_hi)}]`],
+    ["Strict EX", (r) => pct(r.strict_ex)], ["EM", (r) => pct(r.em)],
+    ["Audited", (r) => `${pct(r.audited)} [${pct(r.audited_lo)}, ${pct(r.audited_hi)}]`],
+    ["Inflation", (r) => `${pp(r.inflation_pp)} [${pp(r.inflation_lo_pp)}, ${pp(r.inflation_hi_pp)}]`],
+    ["Luck rate", (r) => `${pct(r.luck_rate)} (${r.n_luck}/${r.n_ex_correct})`], ["McNemar p", (r) => r.mcnemar_p?.toExponential(1) ?? "–"]], rows);
+}
+
+function renderRank() {
+  const rows = mainRows();
+  if (!rows.length || rows[0].rank_ex == null) { Plotly.purge("p-rank"); return; }
+  const n = rows.length;
+  const traces = rows.map((r) => ({
+    type: "scatter", mode: "lines+markers+text", name: modelShort(r.source),
+    x: ["EX rank", "Audited rank"], y: [r.rank_ex, r.rank_audited],
+    line: { color: modelColor(r.source), width: 2 }, marker: { size: 10, color: modelColor(r.source), line: { color: css("--surface-1"), width: 2 } },
+    text: [`${modelShort(r.source)} ${pct(r.ex)}`, `${pct(r.audited)} ${modelShort(r.source)}`],
+    textposition: ["middle left", "middle right"], textfont: { color: css("--text-primary") }, cliponaxis: false,
+    hovertemplate: `${esc(modelShort(r.source))}<br>%{x}: #%{y}<extra></extra>`, showlegend: false,
+  }));
+  Plotly.react("p-rank", traces, baseLayout({ margin: { l: 110, r: 110, t: 10, b: 30 },
+    yaxis: { ...baseLayout().yaxis, autorange: "reversed", dtick: 1, range: [n + 0.5, 0.5], showticklabels: false, showgrid: false },
+    xaxis: { ...baseLayout().xaxis, showgrid: false } }), CFG);
+  table("t-rank", [["A − B", (r) => `${esc(modelShort(r.a))} − ${esc(modelShort(r.b))}`], ["Metric", (r) => r.metric],
+    ["Difference", (r) => pp(100 * r.diff)], ["95% CI", (r) => `${pp(100 * r.lo)} … ${pp(100 * r.hi)}`],
+    ["Significant", (r) => r.significant ? "yes" : "no"]], D.e2_pairwise);
+}
+
+function renderBreakdown() {
+  const src = $("sel-model").value;
+  const rows = D.e3.filter((r) => r.source === src);
+  const diff = rows.filter((r) => r.dimension === "difficulty");
+  const order = ["simple", "moderate", "challenging"];
+  diff.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+  Plotly.react("p-diff", [{ type: "bar", orientation: "h", y: diff.map((r) => `${r.group} (n=${r.n})`), x: diff.map((r) => r.inflation_pp),
+    marker: { color: css("--series-1"), cornerradius: 4 }, hovertemplate: "%{y}<br>inflation %{x:.1f} pp<extra></extra>" }],
+    baseLayout({ margin: { l: 130, r: 16, t: 10, b: 36 }, xaxis: { ...baseLayout().xaxis, title: { text: "pp" }, rangemode: "tozero" },
+      yaxis: { ...baseLayout().yaxis, autorange: "reversed" } }), CFG);
+  const db = rows.filter((r) => r.dimension === "db_id").sort((a, b) => b.inflation_pp - a.inflation_pp);
+  const fin = new Set(D.meta.finance_dbs);
+  Plotly.react("p-db", [{ type: "bar", orientation: "h", y: db.map((r) => `${r.group} (n=${r.n})`), x: db.map((r) => r.inflation_pp),
+    marker: { color: db.map((r) => fin.has(r.group) ? css("--series-1") : css("--muted-mark")), cornerradius: 4 },
+    hovertemplate: "%{y}<br>inflation %{x:.1f} pp<extra></extra>" }],
+    baseLayout({ margin: { l: 190, r: 16, t: 10, b: 36 }, xaxis: { ...baseLayout().xaxis, title: { text: "pp (blue = finance)" }, rangemode: "tozero" },
+      yaxis: { ...baseLayout().yaxis, autorange: "reversed" } }), CFG);
+  table("t-brk", [["Group", (r) => `${esc(r.dimension)}: <strong>${esc(r.group)}</strong>`], ["n", (r) => r.n], ["EX", (r) => pct(r.ex)],
+    ["Audited", (r) => pct(r.audited)], ["Inflation", (r) => `${pp(r.inflation_pp)} [${pp(r.inflation_lo_pp)}, ${pp(r.inflation_hi_pp)}]`],
+    ["Luck rate", (r) => `${pct(r.luck_rate)} (${r.n_luck}/${r.n_ex_correct})`]], rows);
+}
+
+function seriesBySource(rows, xKey, label) {
+  const srcs = [...new Set(rows.map((r) => r.source))];
+  return srcs.map((s) => {
+    const d = rows.filter((r) => r.source === s);
+    const isMut = s === "mutant";
+    return { name: isMut ? "mutants (control)" : modelShort(s), source: s, d,
+      color: isMut ? css("--muted-mark") : modelColor(s) };
+  });
+}
+
+function renderK() {
+  const ser = seriesBySource(D.e4);
+  Plotly.react("p-k", ser.map((s) => ({ type: "scatter", mode: "lines+markers", name: s.name,
+    x: s.d.map((r) => r.k), y: s.d.map((r) => r.luck_rate), line: { color: s.color, width: 2 },
+    marker: { size: 8, color: s.color, line: { color: css("--surface-1"), width: 2 } },
+    hovertemplate: `${esc(s.name)}<br>K=%{x}: %{y:.1%}<extra></extra>` })),
+    baseLayout({ hovermode: "x unified", xaxis: { ...baseLayout().xaxis, title: { text: "variants K" }, tickvals: [...new Set(D.e4.map((r) => r.k))] },
+      yaxis: { ...baseLayout().yaxis, tickformat: ".0%", rangemode: "tozero" } }), CFG);
+  table("t-k", [["Source", (r) => esc(r.source)], ["K", (r) => r.k], ["Luck rate", (r) => `${pct(r.luck_rate)} [${pct(r.luck_rate_lo)}, ${pct(r.luck_rate_hi)}]`],
+    ["Caught / EX-correct", (r) => `${r.n_luck}/${r.n_ex_correct}`]], D.e4);
+}
+
+function renderTypes() {
+  const ser = seriesBySource(D.e5);
+  Plotly.react("p-types", ser.map((s) => ({ type: "bar", name: s.name, x: s.d.map((r) => r.perturbation), y: s.d.map((r) => r.luck_rate),
+    marker: { color: s.color, cornerradius: 3 }, hovertemplate: `${esc(s.name)}<br>%{x}: %{y:.1%}<extra></extra>` })),
+    baseLayout({ barmode: "group", yaxis: { ...baseLayout().yaxis, tickformat: ".0%", rangemode: "tozero" } }), CFG);
+  table("t-types", [["Source", (r) => esc(r.source)], ["Perturbation", (r) => r.perturbation],
+    ["Luck rate", (r) => `${pct(r.luck_rate)} [${pct(r.luck_rate_lo)}, ${pct(r.luck_rate_hi)}]`],
+    ["Valid variants / question", (r) => r.mean_valid_variants]], D.e5);
+}
+
+function renderTax() {
+  const rows = D.e7;
+  if (!rows.length) { Plotly.purge("p-tax"); table("t-tax", [], []); return; }
+  const tot = {};
+  rows.forEach((r) => tot[r.category] = (tot[r.category] || 0) + r.primary);
+  const top = Object.entries(tot).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const keep = top.slice(0, 6), cats = [...keep, ...(top.length > 6 ? ["other (folded)"] : [])];
+  const srcs = [...new Set(rows.map((r) => r.source))];
+  const val = (s, c) => c === "other (folded)"
+    ? rows.filter((r) => r.source === s && !keep.includes(r.category)).reduce((a, r) => a + r.primary, 0)
+    : (rows.find((r) => r.source === s && r.category === c)?.primary || 0);
+  Plotly.react("p-tax", cats.map((c, i) => ({ type: "bar", name: c.replaceAll("_", " "), y: srcs.map(modelShort), x: srcs.map((s) => val(s, c)),
+    orientation: "h", marker: { color: css(`--series-${i + 1}`), line: { color: css("--surface-1"), width: 2 } },
+    hovertemplate: `%{y}<br>${c.replaceAll("_", " ")}: %{x}<extra></extra>` })),
+    baseLayout({ barmode: "stack", margin: { l: 60, r: 16, t: 70, b: 36 }, legend: { ...baseLayout().legend, y: 1.35 },
+      xaxis: { ...baseLayout().xaxis, title: { text: "right-by-luck queries" } } }), CFG);
+  const v = D.e7_validation?.all;
+  table("t-tax", [["Model", (r) => esc(modelShort(r.source))], ["Category", (r) => esc(r.category)], ["Primary", (r) => r.primary],
+    ["Any label", (r) => r.any_label]], rows.filter((r) => r.primary || r.any_label));
+  if (v) $("t-tax").insertAdjacentHTML("beforeend", `<p class="note">Labeller check on ${v.n} mutants with a known bug: primary label agrees ${pct(v.primary_agreement)}.</p>`);
+  const mn = D.e7_manual;
+  if (mn) $("tax-caveat").textContent = `Caution: on ${mn.n} manually reviewed model cases the automatic primary label matched the manual one only ${pct(mn.primary_agreement, 0)} of the time; the labeller over-uses "wrong join" whenever the two queries are structured differently.`;
+}
+
+function renderControls() {
+  const c = D.e6;
+  if (!c) { $("t-ctrl").innerHTML = '<p class="empty">No control results yet.</p>'; return; }
+  const g = c.gold_vs_gold, rw = c.rewrites, mu = c.mutants || {};
+  let h = `<table><tbody>
+    <tr><th>Gold vs gold luck rate</th><td>${pct(g.luck_rate)} (n=${g.n}, target 0%)</td></tr>
+    <tr><th>False alarms on equivalent rewrites</th><td>${rw.false_alarms}/${rw.ex_correct} (${pct(rw.false_alarm_rate)}, target 0%)</td></tr>`;
+  if (c.human_check) h += `<tr><th>Manual check precision<br><span class="note">share of flagged cases that are truly wrong; labelled by the AI assistant, not an independent human</span></th><td>${c.human_check.truly_wrong}/${c.human_check.n} (${pct(c.human_check.precision)}, CI ${pct(c.human_check.precision_ci?.[0])}–${pct(c.human_check.precision_ci?.[1])})</td></tr>`;
+  if (D.e7_manual) h += `<tr><th>Taxonomy: automatic vs manual primary label</th><td>${pct(D.e7_manual.primary_agreement)} agree (n=${D.e7_manual.n})</td></tr>`;
+  h += `</tbody></table><h2 style="margin-top:14px;font-size:15px">Mutant catch rate</h2><table><thead><tr><th>Mutation</th><th>n</th><th>EX</th><th>Strict EX</th><th>Audit</th></tr></thead><tbody>`;
+  for (const [op, m] of Object.entries(mu)) {
+    h += `<tr${op === "all" ? ' style="font-weight:600"' : ""}><td>${esc(op.replaceAll("_", " "))}</td><td>${m.ex_correct}</td><td>0%</td><td>${pct(m.caught_strict_ex)}</td><td>${pct(m.caught_audit)}</td></tr>`;
+  }
+  $("t-ctrl").innerHTML = h + "</tbody></table>";
+}
+
+function renderE8() {
+  table("t-e8", [["Model", (r) => esc(r.model)], ["EX base → semantic", (r) => `${pct(r.ex_base)} → ${pct(r.ex_semantic)}`],
+    ["EX gain", (r) => `${pp(r.ex_gain_pp)} [${pp(r.ex_gain_lo_pp)}, ${pp(r.ex_gain_hi_pp)}]${r.ex_gain_significant ? "" : " (n.s.)"}`],
+    ["Audited base → semantic", (r) => `${pct(r.audited_base)} → ${pct(r.audited_semantic)}`],
+    ["Audited gain", (r) => `${pp(r.audited_gain_pp)} [${pp(r.audited_gain_lo_pp)}, ${pp(r.audited_gain_hi_pp)}]${r.audited_gain_significant ? "" : " (n.s.)"}`],
+    ["Audited − EX gain", (r) => `${pp(r.audited_minus_ex_gain_pp)} [${pp(r.audited_minus_ex_gain_lo_pp)}, ${pp(r.audited_minus_ex_gain_hi_pp)}]`]], D.e8 || []);
+}
+
+// ---------- case explorer
+function tokens(s) { return s.match(/'[^']*'|"[^"]*"|`[^`]*`|\w+|[^\s\w]/g) || []; }
+function diffMarks(a, b) {
+  const A = tokens(a), B = tokens(b), n = A.length, m = B.length;
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = A[i].toLowerCase() === B[j].toLowerCase() ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const inA = new Array(n).fill(false), inB = new Array(m).fill(false);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (A[i].toLowerCase() === B[j].toLowerCase()) { inA[i] = inB[j] = true; i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return [A, inA, B, inB];
+}
+function renderTokens(src, toks, keep, cls) {
+  let out = "", pos = 0;
+  toks.forEach((t, k) => {
+    const at = src.indexOf(t, pos);
+    out += esc(src.slice(pos, at));
+    out += keep[k] ? esc(t) : `<span class="${cls}">${esc(t)}</span>`;
+    pos = at + t.length;
+  });
+  return out + esc(src.slice(pos));
+}
+function rowsTable(res, other) {
+  if (!res.ok) return `<p class="empty">Error: ${esc(res.error)}</p>`;
+  const otherSet = new Set(other.rows.map((r) => JSON.stringify(r)));
+  const body = res.rows.map((r) => {
+    const d = other.ok && !other.truncated && !otherSet.has(JSON.stringify(r));
+    return "<tr>" + r.map((v) => `<td class="${d ? "diff" : ""}">${esc(v === null ? "NULL" : v)}</td>`).join("") + "</tr>";
+  }).join("");
+  return `<div class="tablewrap"><table class="rows"><tbody>${body || '<tr><td class="empty">no rows</td></tr>'}</tbody></table></div>` +
+    `<p class="note">${res.n} row${res.n === 1 ? "" : "s"}${res.truncated ? ` (first ${res.rows.length} shown)` : ""}</p>`;
+}
+function renderCaseList() {
+  const src = $("sel-case-model").value;
+  const cs = D.cases.filter((c) => src === "all" || c.source === src);
+  const mark = (c) => c.manual ? (c.manual.truly_wrong ? " · ✓ confirmed wrong" : " · ✗ false alarm") : "";
+  const only = $("chk-confirmed").checked;
+  const shown = only ? cs.filter((c) => c.manual?.truly_wrong) : cs;
+  $("sel-case").innerHTML = shown.map((c) => `<option value="${esc(c.id)}">q${c.question_id} · ${esc(c.db_id)} · ${esc(c.alias)}${mark(c)}</option>`).join("");
+  renderCase();
+}
+function renderCase() {
+  const c = D.cases.find((x) => x.id === $("sel-case").value);
+  if (!c) { $("case").innerHTML = '<p class="empty">No right-by-luck cases yet.</p>'; return; }
+  const [A, inA, B, inB] = diffMarks(c.gold_sql, c.pred_sql);
+  const o = c.original, v = c.variant;
+  $("case").innerHTML = `
+    <div><span class="pill">${esc(c.db_id)}${c.finance ? " · finance" : ""}</span><span class="pill">${esc(c.difficulty)}</span>
+      <span class="pill">${esc(modelLabel(c.source))}</span>${c.labels.map((l) => `<span class="pill">${esc(l.replaceAll("_", " "))}</span>`).join("")}</div>
+    ${c.manual ? `<p class="verdict ${c.manual.truly_wrong ? "bad" : "good"}"><strong>Manual review:</strong> ${c.manual.truly_wrong ? "truly wrong" : "false alarm (the prediction is right on real data)"} · ${esc(c.manual.reason)}</p>` : `<p class="note">Not in the 50-case manual review sample.</p>`}
+    <p class="qtext">${esc(c.question)}</p>
+    ${c.evidence ? `<p class="note">Evidence: ${esc(c.evidence)}</p>` : ""}
+    <div class="grid2" style="margin-top:10px">
+      <div><h2>Gold SQL</h2><pre class="sql">${renderTokens(c.gold_sql, A, inA, "d-del")}</pre></div>
+      <div><h2>Predicted SQL</h2><pre class="sql">${renderTokens(c.pred_sql, B, inB, "d-ins")}</pre></div>
+    </div>
+    <p class="note"><span class="legend-key" style="background:var(--del)"></span>only in gold
+      <span class="legend-key" style="background:var(--ins);margin-left:10px"></span>only in prediction</p>
+    <h2 style="margin-top:16px">Original database <span class="badge good">✓ match — EX says correct</span></h2>
+    <div class="grid2"><div><p class="note">Gold</p>${rowsTable(o.gold, o.pred)}</div><div><p class="note">Predicted</p>${rowsTable(o.pred, o.gold)}</div></div>
+    <h2 style="margin-top:16px">Variant <code>${esc(v.tag)}</code> <span class="badge bad">✗ mismatch — audit says wrong</span></h2>
+    <p class="note">First valid variant where the results diverge (${c.failed_variants} of ${c.n_valid} valid variants disagree). Highlighted rows appear in one result but not the other.</p>
+    <div class="grid2"><div><p class="note">Gold</p>${rowsTable(v.gold, v.pred)}</div><div><p class="note">Predicted</p>${rowsTable(v.pred, v.gold)}</div></div>`;
+}
+function step(d) {
+  const s = $("sel-case"); const i = s.selectedIndex + d;
+  if (i >= 0 && i < s.options.length) { s.selectedIndex = i; renderCase(); }
+}
+
+// ---------- wiring
+function renderCharts() {
+  if (!D) return;
+  renderAcc(); renderRank(); renderBreakdown(); renderK(); renderTypes(); renderTax();
+}
+fetch("data.json").then((r) => r.json()).then((data) => {
+  D = data;
+  const srcs = mainRows().map((r) => r.source);
+  $("sel-model").innerHTML = srcs.map((s) => `<option value="${esc(s)}">${esc(modelLabel(s))}</option>`).join("");
+  $("sel-model").onchange = renderBreakdown;
+  const cs = [...new Set(D.cases.map((c) => c.source))];
+  $("sel-case-model").innerHTML = `<option value="all">all models (${D.cases.length})</option>` +
+    cs.map((s) => `<option value="${esc(s)}">${esc(modelShort(s))} (${D.cases.filter((c) => c.source === s).length})</option>`).join("");
+  $("sel-case-model").onchange = renderCaseList;
+  $("sel-case").onchange = renderCase;
+  $("chk-confirmed").onchange = renderCaseList;
+  $("btn-prev").onclick = () => step(-1); $("btn-next").onclick = () => step(1);
+  renderHeadline(); renderControls(); renderCharts(); renderE8(); renderCaseList();
+  // deep link: #case=<id> selects a case; &only=cases shows only the case explorer (used for the README GIF)
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get("case")) {
+    const c = D.cases.find((x) => x.id === hp.get("case"));
+    if (c) {
+      if (!c.manual?.truly_wrong) { $("chk-confirmed").checked = false; renderCaseList(); }
+      $("sel-case").value = c.id; renderCase();
+    }
+    if (hp.get("only") === "cases") document.querySelectorAll("main > section, main > div.grid2").forEach((e) => { if (e.id !== "v9") e.style.display = "none"; });
+    else $("v9").scrollIntoView();
+  }
+}).catch((e) => { $("headline").textContent = "Could not load data.json: " + e; });
+</script>
+</body>
+</html>
